@@ -97,15 +97,19 @@ sudo loginctl enable-linger aap-service-account
 Verify it was enabled successfully:
 
 ```bash
-loginctl list-users
+loginctl show-user aap-service-account -p Linger -p State
+ls /var/lib/systemd/linger/
 ```
 
-You should see output similar to:
+`Linger=yes` (and `aap-service-account` listed in `/var/lib/systemd/linger/`) is the success check.  You can also run `loginctl list-users` and look at the `LINGER` column:
+
 ```
  UID USER                LINGER STATE    
 1000 ec2-user            yes    active
 1001 aap-service-account yes    lingering
 ```
+
+> **Note: `STATE` `active` is normal while a session is open.**  The `STATE` column only shows `lingering` when linger is enabled **and** the user has no open sessions.  If you have a login or `su` session open as `aap-service-account`, `STATE` reads `active` even though linger is working.  Check `LINGER = yes`, not `STATE`.
 
 **Why this is necessary:**
 - Without lingering, systemd kills the user session when the job completes

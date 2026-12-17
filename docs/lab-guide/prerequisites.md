@@ -53,15 +53,15 @@ Required scopes:
 
 **Dynatrace OTLP API token**
 
-Used by the OpenTelemetry Collector export in workshop jobs.
+Used by the OpenTelemetry Collector export in workshop jobs.  Create this as a **platform token** (not a classic API token).
 
 Reference: [Dynatrace Docs](https://docs.dynatrace.com/docs/shortlink/otel-getstarted-otlpexport#authentication-export-to-activegate)
 
 | Signal | Scope required |
 |---|---|
-| Traces | `openTelemetryTrace.ingest` |
-| Metrics | `metrics.ingest` |
-| Logs | `logs.ingest` |
+| Traces | `openpipeline:traces:ingest` |
+| Metrics | `openpipeline:metrics:ingest` |
+| Logs | `openpipeline:logs:ingest` |
 
 Provide in Ansible credential fields:
 - `DT_OTLP_ENDPOINT`
@@ -87,13 +87,23 @@ Provide in Ansible credential fields:
 
 **Dynatrace OneAgent PaaS Token**
 
-Used by OneAgent deployment automation.
+Used by OneAgent deployment automation to download the OneAgent installer.
+
+To create the token:
+
+1. In Dynatrace, go to **Account Management** → **Identity & access management** → **Platform tokens**.
+2. Select **Create token** and give it a descriptive name, for example `destination-automation-oneagent`.
+3. Add the scope listed below and create the token.
+4. Copy the token value immediately.  It is only shown once.
+
+!!! tip
+    You can confirm the scope name on the **Install Dynatrace** page in the product, which shows the scope required to download OneAgent.
 
 Required scopes:
 
 | Purpose | Scopes |
 |---|---|
-| PaaS integration | `InstallerDownload`, `SupportAlert` |
+| OneAgent installer download | `fleet-management:oneagents:download` |
 
 Provide in Ansible credential fields:
 - `oneagent_environment_url`
