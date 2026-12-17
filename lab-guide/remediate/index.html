@@ -836,9 +836,10 @@
 <ol>
 <li>As the workshop instructor, in the Ansible web UI locate the <code>destination-automation-automate-app-ai-embedding</code> job template</li>
 <li>Launch the job template and proceed to the <strong>Extra Variables</strong> prompt</li>
-<li>For the new embedding model value, select the same model the application is currently using</li>
+<li>For the new embedding model value, keep the pre-filled value of <code>app_ai_embedding_model_requested</code>: <code>gemma3:1b-it-qat</code>.  The application normally uses <code>nomic-embed-text</code>, so this is a <em>different</em> embedding model and introduces drift.  Do not enter the model the application is already using, because that would not change anything.</li>
 <li>Execute the job and confirm the application remains available</li>
 </ol>
+<p><strong>What you should see afterward:</strong> the application stays up and the LLM keeps working.  RAG answers degrade, because queries are now embedded with a different model than the stored vectors.  Direct LLM answers are unaffected.</p>
 <p><img alt="Automate App AI Embedding" src="../../assets/images/aap-automate-app-ai-embedding-job.png" /></p>
 <h2 id="step-2-observe-drift-behavior">Step 2: Observe Drift Behavior<a class="headerlink" href="#step-2-observe-drift-behavior" title="Permanent link">&para;</a></h2>
 <p>Use this step to generate enough live traffic for Dynatrace Intelligence anomaly detection while observing response quality shifts in real time.</p>
@@ -852,6 +853,7 @@
 <li>Continue sending prompts for several minutes to create sustained telemetry</li>
 <li>Try multiple destinations from the included destination list while using RAG</li>
 <li>Switch between RAG and Direct LLM to compare behavior across both approaches</li>
+<li>Confirm that <strong>Direct LLM</strong> still returns a response.  If Direct LLM also fails, that is a full outage and not RAG drift, so check the job output from Step 1 before continuing</li>
 </ol>
 <p>As you test, reflect on what has changed:</p>
 <ul>
@@ -954,8 +956,8 @@ rules:
 <h3 id="from-automatic-detection-to-event-orchestration">From Automatic Detection to Event Orchestration<a class="headerlink" href="#from-automatic-detection-to-event-orchestration" title="Permanent link">&para;</a></h3>
 <ol>
 <li>Open the Dynatrace environment and navigate to the <strong>AI Observability</strong> app</li>
-<li>In the Explorer view, locate the <strong>ai-travel-advisor</strong> service</li>
-<li>Click on the service to open the detail view</li>
+<li>Open the <strong>Explorer</strong> tab. <strong>Service explorer</strong> is selected by default. In the table, locate the <strong>ai-travel-advisor</strong> service</li>
+<li>Click on the service to open the details panel</li>
 <li>Navigate to the <strong>Problems</strong> tab to see automatically detected issues</li>
 </ol>
 <p>You should see a problem card titled <strong>AI Travel Advisor: Embedding Model Drift Detected</strong>. This problem was automatically created when Dynatrace Intelligence detected the anomaly during your traffic generation in Step 2.  Click on the problem card to explore its details. You may see metrics related to <strong>Weaviate vector distance</strong> and retrieval scores.</p>

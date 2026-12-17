@@ -706,6 +706,18 @@ sudo dnf install -y wget git-core rsync vim nano git
 sudo dnf install -y podman
 sudo dnf install -y python3-pip
 </code></pre>
+<p>Allow rootless Podman to bind port 80.  The app's Nginx container publishes port 80, which rootless Podman can only do when <code>net.ipv4.ip_unprivileged_port_start</code> is 80 or lower.</p>
+<pre><code class="language-bash"># find every file that sets it (use sudo so nothing is hidden)
+sudo grep -rn ip_unprivileged_port_start /etc/sysctl.conf /etc/sysctl.d/ /usr/lib/sysctl.d/
+</code></pre>
+<p>Set the value to <code>80</code>.  If a file already sets it to another value (for example <code>443</code>), change that file, because <code>sysctl --system</code> applies <code>/etc/sysctl.conf</code> last and a new file under <code>/etc/sysctl.d/</code> will not override it.  For example:</p>
+<pre><code class="language-bash">sudo sed -i 's/^net.ipv4.ip_unprivileged_port_start=443/net.ipv4.ip_unprivileged_port_start=80/' /etc/sysctl.conf
+</code></pre>
+<p>If nothing sets it yet, add <code>net.ipv4.ip_unprivileged_port_start=80</code> to <code>/etc/sysctl.conf</code>.  Then apply and verify:</p>
+<pre><code class="language-bash">sudo sysctl --system
+sysctl net.ipv4.ip_unprivileged_port_start   # must show 80
+</code></pre>
+<p>Also make sure the EC2 security group has an inbound rule for TCP port 80 so the app loads in a browser.</p>
 <p>Reboot is recommended, but not required.</p>
 <pre><code class="language-bash">sudo reboot
 </code></pre>
@@ -736,9 +748,13 @@ ansible-galaxy collection install -r requirements.yml
 </code></pre>
 <p>Set your required variables and run the install playbook.  You may review additional installation variables in the documentation here: <a href="https://github.com/dynatrace-wwse/workshop-destination-automation/blob/main/ansible/provision/docs/aap_containerized_quickstart.md" target="_blank">Ansible Automation Platform Containerized Quickstart</a></p>
 <pre><code class="language-bash">export AAP_PUBLIC_HOSTNAME=&quot;&lt;your-public-fqdn&gt;&quot;
-export AAP_INSTALLER_LOCAL_PATH=&quot;$HOME/redhat/ansible-automation-platform-setup-bundle.tar.gz&quot;
+export AAP_INSTALLER_LOCAL_PATH=&quot;$HOME/redhat/ansible-automation-platform-containerized-setup-bundle-2.6-13-x86_64.tar.gz&quot;
 export AAP_ADMIN_PASSWORD=&quot;&lt;your-strong-password&gt;&quot;
 </code></pre>
+<div class="admonition note">
+<p class="admonition-title">Verify the installer path</p>
+<p>The bundle name above is an example.  Check that <code>AAP_INSTALLER_LOCAL_PATH</code> matches the actual filename of the bundle you downloaded in Step 2 (for example, run <code>ls ~/redhat/</code>).  If the path is wrong, the install will fail.</p>
+</div>
 <pre><code class="language-bash">ansible-playbook provision/playbooks/install_aap_containerized.yml
 </code></pre>
 <div class="admonition tip">
@@ -753,6 +769,7 @@ export AAP_ADMIN_PASSWORD=&quot;&lt;your-strong-password&gt;&quot;
 <li>Open the Ansible web console<ul>
 <li>https://{AAP-PUBLIC-HOSTNAME}:443/</li>
 <li>You can expect a TLS certificate warning</li>
+<li>Log in with username <code>admin</code> and the password you set in <code>AAP_ADMIN_PASSWORD</code> in Step 3</li>
 </ul>
 </li>
 <li>Apply your subscription/license</li>

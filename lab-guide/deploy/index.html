@@ -637,6 +637,10 @@
 <p>Before running deployment automation, create and validate the <code>aap-service-account</code> user on the RHEL host.</p>
 <p>Reference guide:
 <a href="https://github.com/dynatrace-wwse/workshop-destination-automation/blob/main/ansible/deploy/docs/aap-service-account-setup.md" target="_blank">ansible/deploy/docs/aap-service-account-setup.md</a></p>
+<div class="admonition note">
+<p class="admonition-title">Verifying linger</p>
+<p>After running <code>sudo loginctl enable-linger aap-service-account</code>, the success check is <code>LINGER = yes</code> (for example, <code>loginctl show-user aap-service-account -p Linger</code>).  <code>STATE</code> showing <code>active</code> rather than <code>lingering</code> is normal while you have an open session as that user.</p>
+</div>
 <h2 id="step-2-configure-ansible-automation-platform-and-eda">Step 2: Configure Ansible Automation Platform and EDA<a class="headerlink" href="#step-2-configure-ansible-automation-platform-and-eda" title="Permanent link">&para;</a></h2>
 <p>Run the bootstrap playbooks from the ansible directory.</p>
 <details class="tip">
@@ -675,6 +679,60 @@ ansible-playbook deploy/playbooks/configure_aap.yml
 <li>destination-automation-dynatrace-otlp</li>
 </ul>
 <p><img alt="dynatrace otlp" src="../../assets/images/aap-credential-dynatrace-otlp.png" /></p>
+<p><strong>Dynatrace URL formats</strong></p>
+<div class="admonition warning">
+<p class="admonition-title">No trailing slash, no extra path</p>
+<p>The URL in every Dynatrace credential must be the bare tenant URL, with <strong>no trailing slash and no extra path</strong>.  A trailing slash can break API and OAuth token requests (for example, the EdgeConnect job fails at "Obtain OAuth access token for EdgeConnect API").</p>
+</div>
+<p>The classic tenant URL domain depends on the type of environment:</p>
+<table>
+<thead>
+<tr>
+<th>Environment</th>
+<th>Classic URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Live</td>
+<td><code>https://&lt;ENV_ID&gt;.live.dynatrace.com</code></td>
+</tr>
+<tr>
+<td>Sprint</td>
+<td><code>https://&lt;ENV_ID&gt;.sprint.dynatracelabs.com</code></td>
+</tr>
+<tr>
+<td>Dev</td>
+<td><code>https://&lt;ENV_ID&gt;.dev.dynatracelabs.com</code></td>
+</tr>
+</tbody>
+</table>
+<p>Use the classic URL for <code>destination-automation-dynatrace-oneagent</code> (<code>oneagent_environment_url</code>).</p>
+<div class="admonition tip">
+<p class="admonition-title">Debugging OneAgent download failures</p>
+<p>The "Download OneAgent installer" task hides its output with <code>no_log</code>.  If the OneAgent job fails there, check the output of the <strong>"Verify download result"</strong> task instead, which shows the real error.  <code>HTTP Error 403: Forbidden</code> points to a bad token or URL, and <code>Name or service not known</code> means the hostname in the URL is wrong.</p>
+</div>
+<p><strong>Monaco credential: platform URL and token</strong></p>
+<p>The <code>destination-automation-dynatrace-monaco</code> credential needs different values from the OneAgent credential.  It requires the <strong>platform (apps) URL</strong>, not the classic URL, and a <strong>platform token</strong>.  They are passed to the job as environment variables:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DT_PLATFORM_URL</code></td>
+<td>Platform URL, for example <code>https://&lt;ENV_ID&gt;.sprint.apps.dynatracelabs.com</code> (sprint) or <code>https://&lt;ENV_ID&gt;.apps.dynatrace.com</code> (live)</td>
+</tr>
+<tr>
+<td><code>DT_PLATFORM_TOKEN</code></td>
+<td>The platform token created for Monaco in <a href="../prerequisites/#dynatrace-tokens-and-credentials">Prerequisites</a>, with the scopes listed there</td>
+</tr>
+</tbody>
+</table>
+<p>Using the classic URL fails with <code>Environment URL not matching expected Platform URL pattern</code>.  If either variable is missing, Monaco fails with <code>environment variable "DT_PLATFORM_URL" could not be found</code>.</p>
 <p><strong>Create Job Template Domains (optional, recommended)</strong></p>
 <p>Ansible Web UI -&gt; Automation Execution (Automation Controller) -&gt; Templates: Configure Domains (🔧 wrench icon)</p>
 <ul>
@@ -689,7 +747,11 @@ ansible-playbook deploy/playbooks/configure_aap.yml
 </ul>
 <p><img alt="Domains" src="../../assets/images/aap-template-domains.png" /></p>
 <h2 id="step-3-deploy-dynatrace-components">Step 3: Deploy Dynatrace Components<a class="headerlink" href="#step-3-deploy-dynatrace-components" title="Permanent link">&para;</a></h2>
-<p>Launch the relevant Ansible job templates for:</p>
+<p>Launch the relevant Ansible job templates below.  Run them <strong>one at a time</strong>, in the order listed, and wait for each job to succeed before starting the next.</p>
+<div class="admonition warning">
+<p class="admonition-title">Monaco must succeed before you create the OpenPipeline routes</p>
+<p>The OpenPipeline routing rules you create later in this step point to pipelines that the Monaco job creates.  Do not create the routes until <code>destination-automation-deploy-dynatrace-monaco</code> has completed successfully <strong>and</strong> you have confirmed the pipelines exist in Dynatrace.</p>
+</div>
 <ul>
 <li>Dynatrace AppEngine apps<ul>
 <li><code>destination-automation-deploy-dynatrace-apps</code></li>
@@ -702,11 +764,14 @@ ansible-playbook deploy/playbooks/configure_aap.yml
 </li>
 <li>Dynatrace Monaco project<ul>
 <li><code>destination-automation-deploy-dynatrace-monaco</code></li>
+<li>Requires the <code>destination-automation-dynatrace-monaco</code> credential to have both <code>DT_PLATFORM_URL</code> (platform URL) and <code>DT_PLATFORM_TOKEN</code> set, as described in <a href="#step-2-configure-ansible-automation-platform-and-eda">Step 2</a></li>
+<li>After the job finishes, <strong>verify the pipelines were created</strong> (see below).  A job that completes without errors but creates nothing usually means Monaco could not read these two variables.  Check the job output for <code>environment variable "DT_PLATFORM_URL" could not be found</code></li>
 </ul>
 </li>
 <li>Dynatrace EdgeConnect (when private network connectivity requires it)<ul>
 <li><code>destination-automation-deploy-dynatrace-edgeconnect</code></li>
 <li>Verify you're using the correct value of <code>dynatrace_edgeconnect_oauth_endpoint</code> variable</li>
+<li>If the job fails at "Obtain OAuth access token for EdgeConnect API", the output is hidden by <code>no_log: true</code>.  The most likely cause is a trailing slash in the URL of the credential.  Remove it (see "Dynatrace URL formats" in <a href="#step-2-configure-ansible-automation-platform-and-eda">Step 2</a>), check the <code>dynatrace_edgeconnect_oauth_endpoint</code> value, and rerun the job.  You can also test the token request manually with <code>curl</code>, using the same client ID, client secret and endpoint.</li>
 </ul>
 </li>
 <li>Dynatrace OneAgent on workshop host<ul>
@@ -715,6 +780,16 @@ ansible-playbook deploy/playbooks/configure_aap.yml
 </li>
 </ul>
 <p><strong>Configure OpenPipeline Routing Tables (Manually):</strong></p>
+<p>Routing rules are created in Dynatrace, not in Ansible.</p>
+<ol>
+<li>In Dynatrace, go to <strong>Settings</strong> → <strong>Process and contextualize</strong> → <strong>OpenPipeline</strong>, then open the <strong>Logs</strong>, <strong>Spans</strong>, or <strong>Business events</strong> page.</li>
+<li>Open the <strong>Pipelines</strong> tab and confirm the pipelines exist (for example <code>destination-automation-logs</code>).  If they are missing, the Monaco job did not deploy.  Go back and fix that job first.</li>
+<li>Open the <strong>Dynamic routing</strong> tab and add a new route using the name, matching condition and pipeline listed below.</li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Do not use the <strong>Ingest sources</strong> tab.  It is the default view and only lists data sources.</p>
+</div>
 <p>OpenPipeline routing tables are comprehensive for the environment.  If existing rules exist in the routing table, applying a new configuration with Monaco will delete/overwrite the existing rules.  To avoid this behavior, for now, routing table rules need to be created manually.</p>
 <p>Logs:</p>
 <ul>
@@ -775,7 +850,28 @@ ansible-playbook deploy/playbooks/configure_aap.yml
 <li>Deploy the app as rootless podman containers</li>
 <li>Verify health endpoints and access</li>
 </ul>
-<p>Access the app on port 80 (HTTP) of your public hostname (FQDN or IP).</p>
+<p>Access the app on port 80 (HTTP) of your public hostname (FQDN or IP).  The EC2 security group needs an inbound rule for TCP port 80.</p>
+<p><strong>Troubleshooting the deployment</strong></p>
+<p>The workflow page only shows a graph.  To see the log, open the failed node (for example <code>deploy-app</code>) and view its job output, or find that job under <strong>Jobs</strong>.</p>
+<details class="failure">
+<summary>Weaviate image pull fails (Docker Hub rate limit)</summary>
+<p>Error: <code>Can't pull image cr.weaviate.io/semitechnologies/weaviate:1.30.1 ... toomanyrequests: You have reached your unauthenticated pull rate limit.</code></p>
+<p>The image is served through Docker Hub, and the host hit the anonymous pull limit.  Logging in to <code>docker.io</code> alone does not help, because Podman stores credentials per registry hostname and the playbook pulls from <code>cr.weaviate.io</code>.</p>
+<p>Create a Docker Hub account and a personal access token, log in as the service account, pull from Docker Hub, and tag the image with the name the playbook expects:</p>
+<p><code>bash
+mkdir -p ~/.config/containers
+podman login docker.io --authfile ~/.config/containers/auth.json
+podman pull docker.io/semitechnologies/weaviate:1.30.1
+podman tag docker.io/semitechnologies/weaviate:1.30.1 cr.weaviate.io/semitechnologies/weaviate:1.30.1
+podman images | grep weaviate</code></p>
+<p>Then relaunch <strong>only the failed job</strong>.  The workflow removes images first, so rerunning the whole workflow would delete the image you just tagged.  In AAP, relaunch the individual <code>deploy-app</code> job from <strong>Jobs</strong>, or use the workflow's <strong>Relaunch failed nodes</strong> option if it is offered.</p>
+<p>In a workshop where many hosts share one IP, consider pre-pulling or mirroring the image.</p>
+</details>
+<details class="failure">
+<summary>Nginx cannot bind port 80</summary>
+<p>Error: <code>Container travel-advisor-nginx exited with code 126 with rootlessport cannot expose privileged port 80 ... (currently 443).</code></p>
+<p>Rootless Podman can only bind ports at or above <code>net.ipv4.ip_unprivileged_port_start</code>, a Linux kernel setting on the host (not an EC2 setting).  Set it to <code>80</code> as described in <a href="../provision/#step-1-prepare-the-rhel-9-workshop-host">Provision, Step 1</a>, verify with <code>sysctl net.ipv4.ip_unprivileged_port_start</code> (it must show <code>80</code>), then relaunch the <code>deploy-app</code> job.</p>
+</details>
 <p><img alt="easyTravel AI Travel Advisor" src="../../assets/images/easytrave-ai-travel-advisor-home.png" /></p>
 <h2 id="validation">Validation<a class="headerlink" href="#validation" title="Permanent link">&para;</a></h2>
 <ul>

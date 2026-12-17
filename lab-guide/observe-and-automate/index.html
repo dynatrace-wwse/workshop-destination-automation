@@ -539,9 +539,9 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#compare-prompts-in-the-explorer-view" class="md-nav__link">
+  <a href="#compare-prompts-in-the-prompts-tab" class="md-nav__link">
     <span class="md-ellipsis">
-      Compare Prompts in the Explorer View
+      Compare Prompts in the Prompts Tab
     </span>
   </a>
   
@@ -848,9 +848,9 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#compare-prompts-in-the-explorer-view" class="md-nav__link">
+  <a href="#compare-prompts-in-the-prompts-tab" class="md-nav__link">
     <span class="md-ellipsis">
-      Compare Prompts in the Explorer View
+      Compare Prompts in the Prompts Tab
     </span>
   </a>
   
@@ -995,35 +995,33 @@
 <li>Open the <strong>AI Observability</strong> app</li>
 </ol>
 <p>Explore the <code>Overview</code> Tab</p>
-<p>The Overview tab displays a unified dashboard across all AI workloads, models, and agents in your environment.</p>
+<p>The Overview tab summarizes the AI workloads in your environment.</p>
 <p><strong>Value of the Overview tab:</strong></p>
 <ul>
-<li>See all AI services in a single pane</li>
-<li>Monitor aggregate metrics: request volume, average latency, model usage distribution, and error rates</li>
-<li>Quickly identify which AI services are under stress or showing anomalies</li>
-<li>Spot trends in token consumption, cost, and quality signals</li>
+<li>See how many <strong>Agents</strong>, <strong>LLMs</strong>, and <strong>AI apps</strong> are reporting</li>
+<li>Monitor aggregate totals: <strong>LLM requests</strong>, <strong>LLM tokens</strong>, <strong>cost estimate</strong>, and <strong>prompts</strong></li>
+<li>Open the ready-made dashboards, such as <strong>AI Workloads Overview</strong>, <strong>Model Versioning and comparison</strong>, <strong>Prompt Audit Trail</strong>, <strong>AI Vulnerabilities</strong>, and <strong>AI Guardrail Coverage</strong></li>
 </ul>
 <p>Spend a few minutes reviewing the current metrics and services visible.</p>
-<p>Review the <code>Service Health</code> Tab</p>
-<p>Key metrics and signals available:</p>
+<p>Review the <code>Explorer</code> Tab: Service Explorer</p>
+<p>Open the <strong>Explorer</strong> tab.  <strong>Service explorer</strong> is selected by default (the other option is <strong>Model Providers</strong>).  Use the facets on the left to filter by provider, model, service, or agent.</p>
+<p>Use the perspectives at the top (<strong>Overview</strong>, <strong>Errors</strong>, <strong>Traffic and latency</strong>, <strong>Cost</strong>, and <strong>Guardrails</strong>) to look at the service from different angles.  The <strong>Overview</strong> perspective shows:</p>
 <ul>
-<li><strong>Request volume and latency</strong> — Transaction rate and p50/p95/p99 response times.</li>
-<li><strong>Model usage</strong> — Breakdown of models called, token counts, and cost estimates.</li>
-<li><strong>Quality signals</strong> — User feedback scores, hallucination detection, and retrieval quality.</li>
-<li><strong>Error rate and types</strong> — API failures, timeouts, rate limiting, and model-specific errors.</li>
-<li><strong>Infrastructure metrics</strong> — Memory, CPU, and network utilization of the AI service.</li>
+<li><strong>AI apps</strong>, <strong>AI models</strong>, and <strong>AI agents</strong> — How many of each are reporting data.</li>
+<li><strong>AI traces</strong> — The number of traces captured.</li>
+<li><strong>Token usage</strong> — Total tokens consumed.</li>
+<li><strong>Average request duration</strong> — How long requests take.</li>
+<li><strong>Overall cost</strong> — Estimated cost of the AI workload.</li>
 </ul>
+<p>The table at the bottom has an <strong>AI health</strong> tab and a <strong>Performance</strong> tab.  <strong>AI health</strong> lists each AI app with its <strong>LLM requests</strong>, <strong>token usage</strong>, <strong>guardrail activations</strong>, <strong>problems</strong>, <strong>alerts</strong>, and <strong>model versions</strong>.</p>
 <p>Review a few key metrics and understand what each tells you about service health.</p>
-<p>Investigate the <code>Explorer</code> Tab</p>
-<p>This is where you analyze individual AI services in detail.</p>
+<p>Select the <strong>ai-travel-advisor</strong> service</p>
 <ol>
-<li>In the service list, select the <strong>ai-travel-advisor</strong> service.</li>
-<li>Once selected, you can now analyze:<ul>
-<li><strong>Health dashboard</strong> — High-level status and key metrics for this service.</li>
-<li><strong>Prompts</strong> — Individual prompts sent to the service over time.</li>
-<li><strong>Responses</strong> — Corresponding responses and quality assessments.</li>
-<li><strong>Vulnerabilities</strong> — Security and safety issues detected (e.g., prompt injection, jailbreak attempts).</li>
-<li><strong>Traces and performance</strong> — End-to-end call traces with detailed timing.</li>
+<li>In the table, select the <strong>ai-travel-advisor</strong> service.</li>
+<li>A details panel opens with the service status (for example problems, guardrails, and findings), LLM requests, and token counts.  From it you can:<ul>
+<li>Review the <strong>Prompts</strong>, <strong>Logs</strong>, <strong>Problems</strong>, <strong>Vulnerabilities</strong>, and <strong>Properties</strong> tabs.</li>
+<li>Review the <strong>Prompt trace</strong> table, which lists recent prompts with duration, model, tokens used, prompt input, and prompt output.</li>
+<li>Select <strong>View service</strong> to open the service, or <strong>View prompts</strong> to open the <strong>Prompts</strong> tab for this service.</li>
 </ul>
 </li>
 </ol>
@@ -1033,22 +1031,21 @@
 </div>
 <h3 id="analyze-a-prompt-trace">Analyze a Prompt Trace<a class="headerlink" href="#analyze-a-prompt-trace" title="Permanent link">&para;</a></h3>
 <ol>
-<li>In the Explorer tab for <strong>ai-travel-advisor</strong>, find the <strong>Prompts</strong> section.</li>
-<li>Select one of your recent prompts (ideally from the baseline traffic you generated in Step 1).</li>
+<li>Open the <strong>Prompts</strong> tab and filter to the <strong>ai-travel-advisor</strong> service (for example, with the <strong>Service</strong> facet on the left).  The <strong>Prompts stream</strong> view lists each prompt with its input, output, and model version.</li>
+<li>Select one of your recent prompts (ideally from the baseline traffic you generated in Step 1) to open the prompt details.</li>
 <li>Review the information captured:<ul>
-<li>Prompt text</li>
-<li>Response text</li>
-<li>Model used</li>
-<li>Tokens consumed</li>
-<li>User feedback (if you provided it)</li>
-<li>Latency breakdown</li>
+<li><strong>Input</strong> — Prompt text</li>
+<li><strong>Assistant</strong> — Response text</li>
+<li>Response time, tokens used, whether a guardrail was activated, and warning and error log counts</li>
+<li>The <strong>Metadata</strong> tab, with the model and token attributes (<code>gen_ai.*</code>)</li>
+<li>The <strong>Agentic Trace</strong> for the request</li>
 </ul>
 </li>
-<li>Click <strong>Open Distributed Trace</strong> to view the full call flow.</li>
+<li>Click <strong>View trace</strong> to view the full call flow in <strong>Distributed Tracing</strong>.</li>
 </ol>
 <p><img alt="Prompt Analysis" src="../../assets/images/dynatrace-aiobs-service-prompts.png" /></p>
 <p><strong>Explore the Distributed Trace</strong></p>
-<p>In the distributed trace view, examine:</p>
+<p>In the Distributed Tracing view (the <strong>Waterfall</strong> tab), examine:</p>
 <ul>
 <li><strong>Trace structure</strong> — How the prompt flows through the system (app → LLM → retrieval → response).</li>
 <li><strong>Spans</strong> — Individual operations: prompt preprocessing, vector search, model inference, response post-processing.</li>
@@ -1124,9 +1121,13 @@
 <p><strong>For Participants:</strong></p>
 <ol>
 <li>Open the Red Hat Ansible web interface in your browser</li>
-<li>Log in using your <strong>participant credentials</strong> (provided by your instructor)</li>
+<li>Log in using your <strong>participant credentials</strong> (provided by your instructor; see the note below for instructors)</li>
 <li>You have read-only access and can view job status and outputs, but cannot directly launch templates. Your instructor will launch templates on your behalf.</li>
 </ol>
+<div class="admonition note">
+<p class="admonition-title">Instructors: creating and sharing participant credentials</p>
+<p>Participant logins are created during <a href="../deploy/#step-2-configure-ansible-automation-platform-and-eda">Deploy, Step 2</a>.  One participant login is created by default.  To create more, set <code>AAP_PARTICIPANT_COUNT</code> before running the configure playbooks.  The generated credentials are written to the <code>/tmp/workshop-destination-automation-passwords/</code> directory on the host (by default).  Retrieve them from that directory and give each participant their own login.</p>
+</div>
 <h3 id="change-the-ai-runtime">Change the AI Runtime<a class="headerlink" href="#change-the-ai-runtime" title="Permanent link">&para;</a></h3>
 <p>Locate and Review the <code>AI Runtime</code> Workflow Template</p>
 <details class="tip">
@@ -1225,23 +1226,20 @@
 <li>Understand why model comparison must include both technical and user-facing outcomes</li>
 </ul>
 </div>
-<h3 id="compare-prompts-in-the-explorer-view">Compare Prompts in the Explorer View<a class="headerlink" href="#compare-prompts-in-the-explorer-view" title="Permanent link">&para;</a></h3>
+<h3 id="compare-prompts-in-the-prompts-tab">Compare Prompts in the Prompts Tab<a class="headerlink" href="#compare-prompts-in-the-prompts-tab" title="Permanent link">&para;</a></h3>
 <ol>
 <li>Open the <strong>AI Observability</strong> app in Dynatrace</li>
-<li>Navigate to the <strong>Explorer</strong> tab</li>
-<li>Select the <strong>ai-travel-advisor</strong> service</li>
-<li>Find a prompt that uses the <strong>new model</strong> you configured in Step 3</li>
-<li>Open the prompt details and review:<ul>
-<li>Prompt text</li>
-<li>Response text</li>
-<li>Model metadata</li>
-<li>Temperature and runtime settings</li>
-<li>Token usage</li>
-<li>User feedback</li>
+<li>Navigate to the <strong>Prompts</strong> tab</li>
+<li>Filter to the <strong>ai-travel-advisor</strong> service, and use the <strong>Model</strong> facet to narrow to prompts from the <strong>new model</strong> you configured in Step 3</li>
+<li>Select a prompt to open the prompt details and review:<ul>
+<li><strong>Input</strong> (prompt text)</li>
+<li><strong>Assistant</strong> (response text)</li>
+<li>Model metadata on the <strong>Metadata</strong> tab</li>
+<li>Tokens used and response time</li>
 </ul>
 </li>
 </ol>
-<p>From the selected prompt, open the <strong>distributed trace</strong>.</p>
+<p>From the prompt details, click <strong>View trace</strong> to open the <strong>distributed trace</strong>.</p>
 <p><strong>How to Analyze the Trace</strong></p>
 <p>When reviewing the distributed trace, focus on the following:</p>
 <ul>
@@ -1319,7 +1317,7 @@
 <li>[ ] Baseline notes include quality and behavior signals (relevance, specificity, consistency, latency, and feedback ratio)</li>
 <li>[ ] An <strong>AI Runtime</strong> workflow execution in Ansible Automation Platform changed <code>model</code>, <code>temperature</code>, and/or <code>rag_instructions</code>, and the job history was reviewed</li>
 <li>[ ] The same prompts were re-run after the runtime change, and post-change observations were documented</li>
-<li>[ ] Dynatrace Explorer traces and the <strong>AI Model Versioning and A/B Testing</strong> dashboard were used to compare performance, quality, and cost across runtime variants</li>
+<li>[ ] Dynatrace Prompts and traces and the <strong>AI Model Versioning and A/B Testing</strong> dashboard were used to compare performance, quality, and cost across runtime variants</li>
 </ul>
 <p>Continue to <a href="../remediate/">Remediate</a>.</p>
 
