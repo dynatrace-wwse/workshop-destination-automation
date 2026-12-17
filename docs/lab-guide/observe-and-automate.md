@@ -99,62 +99,60 @@ Reference: [Dynatrace AI Observability App Documentation](https://docs.dynatrace
 
 Explore the `Overview` Tab
 
-The Overview tab displays a unified dashboard across all AI workloads, models, and agents in your environment.
+The Overview tab summarizes the AI workloads in your environment.
 
 **Value of the Overview tab:**
 
-- See all AI services in a single pane
-- Monitor aggregate metrics: request volume, average latency, model usage distribution, and error rates
-- Quickly identify which AI services are under stress or showing anomalies
-- Spot trends in token consumption, cost, and quality signals
+- See how many **Agents**, **LLMs**, and **AI apps** are reporting
+- Monitor aggregate totals: **LLM requests**, **LLM tokens**, **cost estimate**, and **prompts**
+- Open the ready-made dashboards, such as **AI Workloads Overview**, **Model Versioning and comparison**, **Prompt Audit Trail**, **AI Vulnerabilities**, and **AI Guardrail Coverage**
 
 Spend a few minutes reviewing the current metrics and services visible.
 
-Review the `Service Health` Tab
+Review the `Explorer` Tab: Service Explorer
 
-Key metrics and signals available:
+Open the **Explorer** tab.  **Service explorer** is selected by default (the other option is **Model Providers**).  Use the facets on the left to filter by provider, model, service, or agent.
 
-- **Request volume and latency** — Transaction rate and p50/p95/p99 response times.
-- **Model usage** — Breakdown of models called, token counts, and cost estimates.
-- **Quality signals** — User feedback scores, hallucination detection, and retrieval quality.
-- **Error rate and types** — API failures, timeouts, rate limiting, and model-specific errors.
-- **Infrastructure metrics** — Memory, CPU, and network utilization of the AI service.
+Use the perspectives at the top (**Overview**, **Errors**, **Traffic and latency**, **Cost**, and **Guardrails**) to look at the service from different angles.  The **Overview** perspective shows:
+
+- **AI apps**, **AI models**, and **AI agents** — How many of each are reporting data.
+- **AI traces** — The number of traces captured.
+- **Token usage** — Total tokens consumed.
+- **Average request duration** — How long requests take.
+- **Overall cost** — Estimated cost of the AI workload.
+
+The table at the bottom has an **AI health** tab and a **Performance** tab.  **AI health** lists each AI app with its **LLM requests**, **token usage**, **guardrail activations**, **problems**, **alerts**, and **model versions**.
 
 Review a few key metrics and understand what each tells you about service health.
 
-Investigate the `Explorer` Tab
+Select the **ai-travel-advisor** service
 
-This is where you analyze individual AI services in detail.
-
-1. In the service list, select the **ai-travel-advisor** service.
-2. Once selected, you can now analyze:
-    - **Health dashboard** — High-level status and key metrics for this service.
-    - **Prompts** — Individual prompts sent to the service over time.
-    - **Responses** — Corresponding responses and quality assessments.
-    - **Vulnerabilities** — Security and safety issues detected (e.g., prompt injection, jailbreak attempts).
-    - **Traces and performance** — End-to-end call traces with detailed timing.
+1. In the table, select the **ai-travel-advisor** service.
+2. A details panel opens with the service status (for example problems, guardrails, and findings), LLM requests, and token counts.  From it you can:
+    - Review the **Prompts**, **Logs**, **Problems**, **Vulnerabilities**, and **Properties** tabs.
+    - Review the **Prompt trace** table, which lists recent prompts with duration, model, tokens used, prompt input, and prompt output.
+    - Select **View service** to open the service, or **View prompts** to open the **Prompts** tab for this service.
 
 !!! tip "OpenLLMetry"
     OpenLLMetry is an open observability approach for LLM applications that captures prompt, response, model, token, latency, and retrieval metadata using OpenTelemetry-aligned telemetry. This turns AI behavior from a black box into measurable signals you can analyze for quality, performance, and cost. With this visibility, teams can detect drift, troubleshoot poor responses, compare model/runtime changes, and make evidence-based tuning decisions. In this workshop, OpenLLMetry-style instrumentation is exported through OpenTelemetry and ingested by Dynatrace AI Observability, where traces, spans, and AI metadata are correlated with infrastructure and application health for end-to-end analysis.
 
 ### Analyze a Prompt Trace
 
-1. In the Explorer tab for **ai-travel-advisor**, find the **Prompts** section.
-2. Select one of your recent prompts (ideally from the baseline traffic you generated in Step 1).
+1. Open the **Prompts** tab and filter to the **ai-travel-advisor** service (for example, with the **Service** facet on the left).  The **Prompts stream** view lists each prompt with its input, output, and model version.
+2. Select one of your recent prompts (ideally from the baseline traffic you generated in Step 1) to open the prompt details.
 3. Review the information captured:
-    - Prompt text
-    - Response text
-    - Model used
-    - Tokens consumed
-    - User feedback (if you provided it)
-    - Latency breakdown
-4. Click **Open Distributed Trace** to view the full call flow.
+    - **Input** — Prompt text
+    - **Assistant** — Response text
+    - Response time, tokens used, whether a guardrail was activated, and warning and error log counts
+    - The **Metadata** tab, with the model and token attributes (`gen_ai.*`)
+    - The **Agentic Trace** for the request
+4. Click **View trace** to view the full call flow in **Distributed Tracing**.
 
 ![Prompt Analysis](../assets/images/dynatrace-aiobs-service-prompts.png)
 
 **Explore the Distributed Trace**
 
-In the distributed trace view, examine:
+In the Distributed Tracing view (the **Waterfall** tab), examine:
 
 - **Trace structure** — How the prompt flows through the system (app → LLM → retrieval → response).
 - **Spans** — Individual operations: prompt preprocessing, vector search, model inference, response post-processing.
@@ -224,8 +222,11 @@ Access the Ansible Web Interface
 **For Participants:**
 
 1. Open the Red Hat Ansible web interface in your browser
-2. Log in using your **participant credentials** (provided by your instructor)
+2. Log in using your **participant credentials** (provided by your instructor; see the note below for instructors)
 3. You have read-only access and can view job status and outputs, but cannot directly launch templates. Your instructor will launch templates on your behalf.
+
+!!! note "Instructors: creating and sharing participant credentials"
+    Participant logins are created during [Deploy, Step 2](deploy.md#step-2-configure-ansible-automation-platform-and-eda).  One participant login is created by default.  To create more, set `AAP_PARTICIPANT_COUNT` before running the configure playbooks.  The generated credentials are written to the `/tmp/workshop-destination-automation-passwords/` directory on the host (by default).  Retrieve them from that directory and give each participant their own login.
 
 ### Change the AI Runtime
 
@@ -324,21 +325,18 @@ Use this step to compare how the updated AI runtime behaves and determine whethe
     - Evaluate token efficiency and cost across runtime variants
     - Understand why model comparison must include both technical and user-facing outcomes
 
-### Compare Prompts in the Explorer View
+### Compare Prompts in the Prompts Tab
 
 1. Open the **AI Observability** app in Dynatrace
-2. Navigate to the **Explorer** tab
-3. Select the **ai-travel-advisor** service
-4. Find a prompt that uses the **new model** you configured in Step 3
-5. Open the prompt details and review:
-    - Prompt text
-    - Response text
-    - Model metadata
-    - Temperature and runtime settings
-    - Token usage
-    - User feedback
+2. Navigate to the **Prompts** tab
+3. Filter to the **ai-travel-advisor** service, and use the **Model** facet to narrow to prompts from the **new model** you configured in Step 3
+4. Select a prompt to open the prompt details and review:
+    - **Input** (prompt text)
+    - **Assistant** (response text)
+    - Model metadata on the **Metadata** tab
+    - Tokens used and response time
 
-From the selected prompt, open the **distributed trace**.
+From the prompt details, click **View trace** to open the **distributed trace**.
 
 **How to Analyze the Trace**
 
@@ -417,6 +415,6 @@ Dynatrace makes it possible to compare AI runtime inputs, outputs, performance, 
 - [ ] Baseline notes include quality and behavior signals (relevance, specificity, consistency, latency, and feedback ratio)
 - [ ] An **AI Runtime** workflow execution in Ansible Automation Platform changed `model`, `temperature`, and/or `rag_instructions`, and the job history was reviewed
 - [ ] The same prompts were re-run after the runtime change, and post-change observations were documented
-- [ ] Dynatrace Explorer traces and the **AI Model Versioning and A/B Testing** dashboard were used to compare performance, quality, and cost across runtime variants
+- [ ] Dynatrace Prompts and traces and the **AI Model Versioning and A/B Testing** dashboard were used to compare performance, quality, and cost across runtime variants
 
 Continue to [Remediate](remediate.md).

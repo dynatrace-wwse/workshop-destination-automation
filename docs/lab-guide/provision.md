@@ -20,6 +20,28 @@ sudo dnf install -y podman
 sudo dnf install -y python3-pip
 ```
 
+Allow rootless Podman to bind port 80.  The app's Nginx container publishes port 80, which rootless Podman can only do when `net.ipv4.ip_unprivileged_port_start` is 80 or lower.
+
+```bash
+# find every file that sets it (use sudo so nothing is hidden)
+sudo grep -rn ip_unprivileged_port_start /etc/sysctl.conf /etc/sysctl.d/ /usr/lib/sysctl.d/
+```
+
+Set the value to `80`.  If a file already sets it to another value (for example `443`), change that file, because `sysctl --system` applies `/etc/sysctl.conf` last and a new file under `/etc/sysctl.d/` will not override it.  For example:
+
+```bash
+sudo sed -i 's/^net.ipv4.ip_unprivileged_port_start=443/net.ipv4.ip_unprivileged_port_start=80/' /etc/sysctl.conf
+```
+
+If nothing sets it yet, add `net.ipv4.ip_unprivileged_port_start=80` to `/etc/sysctl.conf`.  Then apply and verify:
+
+```bash
+sudo sysctl --system
+sysctl net.ipv4.ip_unprivileged_port_start   # must show 80
+```
+
+Also make sure the EC2 security group has an inbound rule for TCP port 80 so the app loads in a browser.
+
 Reboot is recommended, but not required.
 
 ```bash
@@ -73,9 +95,13 @@ Set your required variables and run the install playbook.  You may review additi
 
 ```bash
 export AAP_PUBLIC_HOSTNAME="<your-public-fqdn>"
-export AAP_INSTALLER_LOCAL_PATH="$HOME/redhat/ansible-automation-platform-setup-bundle.tar.gz"
+export AAP_INSTALLER_LOCAL_PATH="$HOME/redhat/ansible-automation-platform-containerized-setup-bundle-2.6-13-x86_64.tar.gz"
 export AAP_ADMIN_PASSWORD="<your-strong-password>"
 ```
+
+!!! note "Verify the installer path"
+    The bundle name above is an example.  Check that `AAP_INSTALLER_LOCAL_PATH` matches the actual filename of the bundle you downloaded in Step 2 (for example, run `ls ~/redhat/`).  If the path is wrong, the install will fail.
+
 ```bash
 ansible-playbook provision/playbooks/install_aap_containerized.yml
 ```
@@ -94,6 +120,7 @@ cd ~/workshop-destination-automation/ansible && ./aap_status.sh
 - Open the Ansible web console
     - https://{AAP-PUBLIC-HOSTNAME}:443/
     - You can expect a TLS certificate warning
+    - Log in with username `admin` and the password you set in `AAP_ADMIN_PASSWORD` in Step 3
 - Apply your subscription/license
 - Confirm Controller and Automation Hub are reachable
 

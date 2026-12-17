@@ -63,8 +63,10 @@ In this step, you will introduce a controlled embedding-model change, via an Ope
 
 1. As the workshop instructor, in the Ansible web UI locate the `destination-automation-automate-app-ai-embedding` job template
 2. Launch the job template and proceed to the **Extra Variables** prompt
-3. For the new embedding model value, select the same model the application is currently using
+3. For the new embedding model value, keep the pre-filled value of `app_ai_embedding_model_requested`: `gemma3:1b-it-qat`.  The application normally uses `nomic-embed-text`, so this is a *different* embedding model and introduces drift.  Do not enter the model the application is already using, because that would not change anything.
 4. Execute the job and confirm the application remains available
+
+**What you should see afterward:** the application stays up and the LLM keeps working.  RAG answers degrade, because queries are now embedded with a different model than the stored vectors.  Direct LLM answers are unaffected.
 
 ![Automate App AI Embedding](../assets/images/aap-automate-app-ai-embedding-job.png)
 
@@ -79,6 +81,7 @@ Use this step to generate enough live traffic for Dynatrace Intelligence anomaly
 3. Continue sending prompts for several minutes to create sustained telemetry
 4. Try multiple destinations from the included destination list while using RAG
 5. Switch between RAG and Direct LLM to compare behavior across both approaches
+6. Confirm that **Direct LLM** still returns a response.  If Direct LLM also fails, that is a full outage and not RAG drift, so check the job output from Step 1 before continuing
 
 As you test, reflect on what has changed:
 
@@ -191,8 +194,8 @@ Together, these signals allow Dynatrace to detect not just infrastructure proble
 ### From Automatic Detection to Event Orchestration
 
 1. Open the Dynatrace environment and navigate to the **AI Observability** app
-2. In the Explorer view, locate the **ai-travel-advisor** service
-3. Click on the service to open the detail view
+2. Open the **Explorer** tab. **Service explorer** is selected by default. In the table, locate the **ai-travel-advisor** service
+3. Click on the service to open the details panel
 4. Navigate to the **Problems** tab to see automatically detected issues
 
 You should see a problem card titled **AI Travel Advisor: Embedding Model Drift Detected**. This problem was automatically created when Dynatrace Intelligence detected the anomaly during your traffic generation in Step 2.  Click on the problem card to explore its details. You may see metrics related to **Weaviate vector distance** and retrieval scores.
